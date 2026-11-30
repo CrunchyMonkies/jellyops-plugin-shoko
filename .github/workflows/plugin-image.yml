@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       shokofin_tag:
-        description: "Shokofin release tag to package (e.g. v6.0.5-dev.40)"
+        description: "Shokofin release tag to package (e.g. v6.1.0)"
         required: true
-        default: "v6.0.5-dev.40"
+        default: "v6.1.0"
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ permissions:
 env:
   IMAGE: ghcr.io/${{ github.repository }}/plugin
   SHOKOFIN_REPO: ShokoAnime/Shokofin
-  SHOKOFIN_TAG: ${{ github.event.inputs.shokofin_tag || 'v6.0.5-dev.40' }}
+  SHOKOFIN_TAG: ${{ github.event.inputs.shokofin_tag || 'v6.1.0' }}
   SHOKOFIN_ASSET: "shoko_*_for_12.y.z.zip"
 
 jobs:
