@@ -32,10 +32,10 @@ is the authority for how those fields are reconciled.
 > `12.0.0.0`, framework `net10.0`) — the same server generation the reference plugin
 > jellycode targets. Two consequences follow, both detailed in §4.4 and §5: the bound
 > `Jellyfin` instance must run a **v12 / .NET 10 server image** (`Jellyfin.spec.image` is
-> overridden, not stock 10.x), and the package consumes a **v12-rebuilt Shokofin** — the
-> upstream Shokofin `dev` branch today still targets `net9;net8` / ABI `1.0.0.0`
-> (Jellyfin 10.10/10.11), which the operator's ABI gate would refuse to load on a v12
-> server. Producing that v12 Shokofin build is a packaging prerequisite (§5.1).
+> overridden, not stock 10.x), and the package consumes upstream Shokofin's **v12 artifact**
+> (`shoko_<version>_for_12.y.z.zip`, first published as a stable release in `v6.1.0`),
+> rather than the 10.10/10.11 zips whose ABI `1.0.0.0` the operator's ABI gate would refuse
+> to load on a v12 server.
 
 ### 1.1 Goals
 
@@ -318,12 +318,11 @@ spec §4.4) — the bound instance is **not** stock 10.x:
 - **Generic ABI gate.** The operator validates `meta.targetAbi (12.0.0.0)` against the
   running server. On a stock 10.x server the gate marks the Shoko plugin `Failed` and emits
   an event — it never mounts an unloadable plugin, and never takes the instance down.
-- **A v12 build of Shokofin is required.** Upstream Shokofin `dev` now multi-targets
+- **A v12 build of Shokofin is required.** Upstream Shokofin multi-targets
   `net10.0;net9.0;net8` and publishes a v12 artifact (`shoko_<version>_for_12.y.z.zip`,
-  `TargetFramework net10.0` against `Jellyfin.Controller 12.0.0`, `targetAbi 12.0.0.0`) on
-  its dev prereleases. The package consumes that upstream artifact (currently
-  `v6.0.5-dev.40`, meta.json version `6.0.5.4012`); see §5.1. No upstream *stable* release
-  ships a v12 artifact yet (stable `v6.0.5` is 10.10/10.11 only).
+  `TargetFramework net10.0` against `Jellyfin.Controller 12.0.0`, `targetAbi 12.0.0.0`)
+  starting with stable release **`v6.1.0`** (meta.json version `6.1.0.12`). The package
+  consumes that upstream artifact directly; see §5.1.
 
 ---
 
@@ -546,8 +545,10 @@ The CR still wires all networking and storage; only credential entry is manual.
   (`Jellyfin.spec.image` overridden — §4.4). The artifact is upstream Shokofin's
   `for_12.y.z` build (`net10.0;net9.0;net8` multi-target, `Jellyfin.Controller 12.0.0`).
 - **Shokofin ↔ Shoko Server** — pin a tested pair (Shokofin version ↔ Shoko Server version)
-  and upgrade them together; Shokofin's API expectations track Shoko Server's REST/SignalR
-  surface.
+  and upgrade in supported order; Shokofin's API expectations track Shoko Server's
+  REST/SignalR surface. Shokofin `v6.1.0` supports both **Shoko Server 5.3.3 and 6.0.0**,
+  so always upgrade Shokofin to `v6.1.0` **before** upgrading Shoko Server to `6.0.0`
+  (Shokofin 6.0.x is incompatible with Shoko Server 6.0).
 - **Image-volume prerequisites** — inherited from the operator: image volumes are beta in
   Kubernetes **1.33** (GA **1.36**) and require a CRI runtime with image-volume support
   (recent containerd/CRI-O). A hard cluster prerequisite for the delivery mechanism.
@@ -570,9 +571,8 @@ The CR still wires all networking and storage; only credential entry is manual.
 
 ## 14. Open Questions / Risks
 
-- **v12 Shokofin availability** — upstream Shokofin ships v12 (`net10.0`) builds only on
-  `dev` prereleases so far (packaged: `v6.0.5-dev.40`); no stable release carries a
-  `for_12.y.z` artifact yet. Switch to the first stable release that does.
+- **v12 Shokofin availability** — resolved as of upstream **`v6.1.0`**, which is the first
+  stable release shipping an official `for_12.y.z` (`net10.0` / ABI `12.0.0.0`) artifact.
 - **v12 ABI churn** — Jellyfin v12 is pre-release; its plugin ABI (`12.0.0.0`) and .NET 10
   runtime can still shift. Pin the Shokofin plugin image, the Shoko Server image, **and** the
   v12 Jellyfin server image by digest, and re-validate the ABI gate on every server bump.
@@ -604,6 +604,6 @@ Every concrete value asserted above traces to a file in a sibling repo or the Sh
 | Connection fields `Url`/`PublicUrl`/`ApiKey`/`Username`/`WebPrefix`; SignalR + VFS config; `<PluginConfiguration>` XML root | `../Shokofin/Shokofin/Configuration/PluginConfiguration.cs` |
 | **Target: Jellyfin v12** (server `AssemblyVersion 12.0.0`) | `../jellyfin-src/SharedVersion.cs` |
 | **Target ABI `12.0.0.0` / framework `net10.0`** (peer plugin precedent) | `../jellycode/src/Plugin/meta.json` |
-| Current upstream Shokofin targets `net9;net8` / `Jellyfin.Controller 10.11.11`/`10.10.7` / ABI `1.0.0.0` (the 10.x build this package must **replace** with a v12 rebuild) | `../Shokofin/Shokofin/Shokofin.csproj`, `../Shokofin/build.yaml` |
+| Upstream Shokofin multi-targets `net10.0;net9.0;net8` / `Jellyfin.Controller 12.0.0` (`for_12.y.z`, ABI `12.0.0.0`, stable as of `v6.1.0`) alongside 10.11/10.10 | `ShokoAnime/Shokofin` `v6.1.0` (`shoko_6.1.0.0_for_12.y.z.zip`) |
 | Shoko Server image `ghcr.io/shokoanime/server`, port `8111`, config `/home/shoko/.shoko`, env `PUID`/`PGID`/`TZ`, `shm_size 256m`, media mount | Shoko docs — *Installing Shoko Server* (docker compose) |
 | `JellyfinPluginSpec` fields (`pluginImage`/`injection`/`meta`/`config`/`install`/`workloads`/`services`), image-volume mechanics, path-mapping precedent, lifecycle/finalizer semantics | `../jellyops/docs/specification.md` §4, §5, §6, §7, §8 |

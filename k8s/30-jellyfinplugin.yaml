@@ -29,7 +29,7 @@ spec:
   jellyfinRef:
     name: home-media
   pluginImage:
-    # Upstream ShokoAnime/Shokofin v6.0.5-dev.40 (meta.json version 6.0.5.4012).
+    # Upstream ShokoAnime/Shokofin v6.1.0 (meta.json version 6.1.0.12).
     # Re-pin the digest below to the image built from that payload before applying;
     # meta.version must match the payload's meta.json.
     reference: ghcr.io/crunchymonkies/jellyops-plugin-shoko/plugin@sha256:a84ce0330e54a32023ee5ed687a6adaa21b23a558f78db024bb1116205883ea9
@@ -37,7 +37,7 @@ spec:
   meta:
     guid: 5216ccbf-d24a-4eb3-8a7e-7da4230b7052
     name: "Shoko"
-    version: "6.0.5.4012" # -> on-disk folder Shoko_6.0.5.4012
+    version: "6.1.0.12" # -> on-disk folder Shoko_6.1.0.12
     targetAbi: "12.0.0.0"
   injection: imageVolumeCopy
   install:

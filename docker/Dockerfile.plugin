@@ -28,6 +28,6 @@ COPY plugin/ /
 # framework is the TargetFramework baked into Shokofin.dll (.NETCoreApp v10.0).
 LABEL io.jellyops.plugin.guid="5216ccbf-d24a-4eb3-8a7e-7da4230b7052" \
       io.jellyops.plugin.name="Shoko" \
-      io.jellyops.plugin.version="6.0.5.4012" \
+      io.jellyops.plugin.version="6.1.0.12" \
       io.jellyops.plugin.targetAbi="12.0.0.0" \
       io.jellyops.plugin.framework="net10.0"
