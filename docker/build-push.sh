@@ -72,6 +72,7 @@ cp "$ROOT/docker/Dockerfile.plugin" "$CTX/Dockerfile.plugin"
 
 echo ">> Building ${IMAGE} (tags: ${PLUGIN_VERSION}, ${TAG}, latest)"
 docker build --provenance=false \
+  --build-arg "PLUGIN_VERSION=${PLUGIN_VERSION}" \
   -f "$CTX/Dockerfile.plugin" \
   -t "${IMAGE}:${PLUGIN_VERSION}" \
   -t "${IMAGE}:${TAG}" \

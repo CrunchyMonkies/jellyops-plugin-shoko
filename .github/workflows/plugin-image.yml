@@ -33,6 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download Shokofin release payload
+        id: payload
         # GITHUB_TOKEN can read another repo's release assets when that repo is public.
         # If Shokofin is private, replace with a PAT that can read it (secrets.SHOKOFIN_TOKEN).
         env:
@@ -53,6 +54,9 @@ jobs:
           test -f plugin/firstrun.sh
           test -f plugin/bootstrap.sh
           echo "Payload:"; ls -1 plugin
+          # The image's version label comes from the payload, so it is right for any release.
+          version="$(jq -er .version plugin/meta.json)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -80,6 +84,7 @@ jobs:
           push: true
           provenance: false
           platforms: linux/amd64
+          build-args: PLUGIN_VERSION=${{ steps.payload.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
