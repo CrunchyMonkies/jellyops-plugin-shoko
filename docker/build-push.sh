@@ -17,7 +17,7 @@
 # Environment overrides:
 #   REGISTRY          image repo prefix   (default: ghcr.io/crunchymonkies/jellyops-plugin-shoko)
 #   SHOKOFIN_REPO     release source repo (default: ShokoAnime/Shokofin)
-#   SHOKOFIN_TAG      release tag         (default: v6.1.0)
+#   SHOKOFIN_TAG      release tag         (default: v6.1.1)
 #   SHOKOFIN_ASSET    zip glob            (default: shoko_*_for_12.y.z.zip)
 #   PUSH              push to registry    (default: true; set PUSH=false to build only)
 set -euo pipefail
@@ -27,7 +27,7 @@ REGISTRY="${REGISTRY:-ghcr.io/crunchymonkies/jellyops-plugin-shoko}"
 # publish to Harbor as harbor.bne1.ouchi.com.au/applications/shokofin-plugin).
 IMAGE="${IMAGE:-${REGISTRY}/plugin}"
 SHOKOFIN_REPO="${SHOKOFIN_REPO:-ShokoAnime/Shokofin}"
-SHOKOFIN_TAG="${SHOKOFIN_TAG:-v6.1.0}"
+SHOKOFIN_TAG="${SHOKOFIN_TAG:-v6.1.1}"
 SHOKOFIN_ASSET="${SHOKOFIN_ASSET:-shoko_*_for_12.y.z.zip}"
 PUSH="${PUSH:-true}"
 # Rolling calendar tag; override by passing an explicit TAG argument.
@@ -72,6 +72,7 @@ cp "$ROOT/docker/Dockerfile.plugin" "$CTX/Dockerfile.plugin"
 
 echo ">> Building ${IMAGE} (tags: ${PLUGIN_VERSION}, ${TAG}, latest)"
 docker build --provenance=false \
+  --build-arg "PLUGIN_VERSION=${PLUGIN_VERSION}" \
   -f "$CTX/Dockerfile.plugin" \
   -t "${IMAGE}:${PLUGIN_VERSION}" \
   -t "${IMAGE}:${TAG}" \

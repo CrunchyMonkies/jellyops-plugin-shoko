@@ -321,8 +321,8 @@ spec §4.4) — the bound instance is **not** stock 10.x:
 - **A v12 build of Shokofin is required.** Upstream Shokofin multi-targets
   `net10.0;net9.0;net8` and publishes a v12 artifact (`shoko_<version>_for_12.y.z.zip`,
   `TargetFramework net10.0` against `Jellyfin.Controller 12.0.0`, `targetAbi 12.0.0.0`)
-  starting with stable release **`v6.1.0`** (meta.json version `6.1.0.12`). The package
-  consumes that upstream artifact directly; see §5.1.
+  starting with stable release `v6.1.0`. The package currently pins **`v6.1.1`** (meta.json
+  version `6.1.1.12`) and consumes that upstream artifact directly; see §5.1.
 
 ---
 
@@ -546,8 +546,8 @@ The CR still wires all networking and storage; only credential entry is manual.
   `for_12.y.z` build (`net10.0;net9.0;net8` multi-target, `Jellyfin.Controller 12.0.0`).
 - **Shokofin ↔ Shoko Server** — pin a tested pair (Shokofin version ↔ Shoko Server version)
   and upgrade in supported order; Shokofin's API expectations track Shoko Server's
-  REST/SignalR surface. Shokofin `v6.1.0` supports both **Shoko Server 5.3.3 and 6.0.0**,
-  so always upgrade Shokofin to `v6.1.0` **before** upgrading Shoko Server to `6.0.0`
+  REST/SignalR surface. Shokofin `v6.1.1` supports both **Shoko Server 5.3.3 and 6.0.1**,
+  so always upgrade Shokofin to `v6.1.1` **before** upgrading Shoko Server to `6.0.1`
   (Shokofin 6.0.x is incompatible with Shoko Server 6.0).
 - **Image-volume prerequisites** — inherited from the operator: image volumes are beta in
   Kubernetes **1.33** (GA **1.36**) and require a CRI runtime with image-volume support
