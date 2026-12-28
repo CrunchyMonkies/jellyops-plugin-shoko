@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       shokofin_tag:
-        description: "Shokofin release tag to package (e.g. v6.1.0)"
+        description: "Shokofin release tag to package (e.g. v6.1.1)"
         required: true
-        default: "v6.1.0"
+        default: "v6.1.1"
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ permissions:
 env:
   IMAGE: ghcr.io/${{ github.repository }}/plugin
   SHOKOFIN_REPO: ShokoAnime/Shokofin
-  SHOKOFIN_TAG: ${{ github.event.inputs.shokofin_tag || 'v6.1.0' }}
+  SHOKOFIN_TAG: ${{ github.event.inputs.shokofin_tag || 'v6.1.1' }}
   SHOKOFIN_ASSET: "shoko_*_for_12.y.z.zip"
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download Shokofin release payload
         # GITHUB_TOKEN can read another repo's release assets when that repo is public.
@@ -55,7 +55,7 @@ jobs:
           echo "Payload:"; ls -1 plugin
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -63,7 +63,7 @@ jobs:
 
       - name: Derive image tags
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE }}
           tags: |
@@ -73,7 +73,7 @@ jobs:
 
       - name: Build & push (provenance disabled for image volumes)
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: docker/Dockerfile.plugin
